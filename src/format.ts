@@ -67,5 +67,5 @@ export const SUPPORT_EMAIL = 'nexus.softwareske@gmail.com'
 export const supportLink = (subject = 'Tallyfy help'): string => `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`
 
 /** Where shops pay their KES 500 a month. */
-export const PAY_URL = 'https://paystack.shop/pay/tallyfy1'
+export const PAY_URL = 'https://paystack.shop/pay/hesabu'
 export const PRICE = 500
