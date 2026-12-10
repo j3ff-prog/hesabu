@@ -12,6 +12,7 @@ import { Ribbon, MenuSheet, type Panel } from './Ribbon'
 import { HelpSheet, NotifyAsk, NotifySheet } from './Support'
 import { InstallAsk } from './Install'
 import { TextSizeSheet } from './TextSize'
+import { PaySheet } from './Pay'
 import './textsize'
 import { TeamSheet } from './Team'
 import { DataSheet } from './DataSheet'
@@ -155,6 +156,7 @@ function Shell() {
           </div>
 
           <NotifyAsk />
+          {panel === 'pay' && <PaySheet onClose={close} />}
           {panel === 'size' && <TextSizeSheet onClose={close} />}
           {panel === 'help' && <HelpSheet onClose={close} />}
           {panel === 'notify' && <NotifySheet onClose={close} />}

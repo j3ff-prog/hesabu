@@ -73,16 +73,16 @@ export const realApi: Api = {
 
   async myShops() {
     const uid = (await sb().auth.getUser()).data.user?.id
-    const rows = ok(await sb().from('members').select('role, perms, name, shop:shops(id, name, owner_phone)').eq('user_id', uid ?? '').eq('active', true)) as unknown as {
+    const rows = ok(await sb().from('members').select('role, perms, name, shop:shops(id, name, owner_phone, pay_code)').eq('user_id', uid ?? '').eq('active', true)) as unknown as {
       role: Role
       perms: Perm[] | null
       name: string
-      shop: { id: string; name: string; owner_phone: string } | { id: string; name: string; owner_phone: string }[] | null
+      shop: { id: string; name: string; owner_phone: string; pay_code: string | null } | { id: string; name: string; owner_phone: string; pay_code: string | null }[] | null
     }[]
     const out: ShopInfo[] = []
     for (const m of rows) {
       const s = Array.isArray(m.shop) ? m.shop[0] : m.shop
-      if (s) out.push({ id: s.id, name: s.name, role: m.role, perms: m.perms, memberName: m.name, ownerPhone: s.owner_phone })
+      if (s) out.push({ id: s.id, name: s.name, role: m.role, perms: m.perms, memberName: m.name, ownerPhone: s.owner_phone, payCode: s.pay_code ?? '' })
     }
     return out
   },

@@ -2215,3 +2215,6 @@ a.menu-item { text-decoration: none; color: inherit; display: flex; }
 @media (max-width: 420px) { .pay-split { grid-template-columns: 1fr; } .pay-split > div { flex-direction: row; justify-content: space-between; align-items: baseline; } }
 .pay-split.two-col { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 420px) { .pay-split.two-col { grid-template-columns: 1fr; } }
+
+.pay-code { text-align: center; font-weight: 800; font-size: calc(2.2rem * var(--ts, 1)); letter-spacing: 0.18em; padding: 14px 8px; margin: 6px 0 12px; border: 2px dashed var(--line); border-radius: 14px; background: var(--paper-2, #f6f4ee); user-select: all; }
+.pay-steps { margin: 16px 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.4; }

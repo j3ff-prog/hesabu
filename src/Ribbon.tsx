@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom'
 import { DownloadIcon, LockIcon, Logo } from './Icons'
 import { unsentCount, useAuth } from './Auth'
 import { ROLE_LABEL } from './rights'
-import { PAY_URL, PRICE, shortDate } from './format'
+import { PRICE, shortDate } from './format'
 import { Sheet } from './Sheet'
 import { useSyncStatus } from './sync'
 import { showInstall, useCanInstall } from './Install'
 
-export type Panel = null | 'menu' | 'settings' | 'data' | 'team' | 'pin' | 'help' | 'notify' | 'size'
+export type Panel = null | 'pay' | 'menu' | 'settings' | 'data' | 'team' | 'pin' | 'help' | 'notify' | 'size'
 
 const useOnline = (): boolean => {
   const [on, setOn] = useState(navigator.onLine)
@@ -25,11 +25,11 @@ const useOnline = (): boolean => {
   return on
 }
 
-function PayButton() {
+function PayButton({ open }: { open: (p: Panel) => void }) {
   return (
     <div className="pay-row">
-      <a className="btn amber pay-btn" href={PAY_URL} target="_blank" rel="noopener noreferrer">Pay KES {PRICE}</a>
-      <span className="hint block-hint">On the payment page, type the phone number you sign in to Tallyfy with.</span>
+      <button className="btn amber pay-btn" onClick={() => open('pay')}>Pay KES {PRICE}</button>
+      <span className="hint block-hint">You will get a short code to type on the payment page.</span>
     </div>
   )
 }
@@ -83,13 +83,13 @@ export function Ribbon({ shop, open }: { shop: string; open: (p: Panel) => void 
         <div className="banner" role="status">
           <strong>{shopState?.status === 'trial' ? 'Your free month has ended.' : 'Your subscription has ended.'}</strong>{' '}
           {shopState?.message || 'You can look at your records and download your data. Pay to record new sales.'}
-          {me.role === 'owner' && <PayButton />}
+          {me.role === 'owner' && <PayButton open={open} />}
         </div>
       )}
       {!readOnly && soonShown !== null && me.role === 'owner' && (
         <div className="banner soft" role="status">
           {shopState?.status === 'trial' ? 'Your free month ends' : 'Your subscription ends'} {soonShown <= 0 ? 'today' : soonShown === 1 ? 'tomorrow' : `in ${soonShown} days`}.
-          <PayButton />
+          <PayButton open={open} />
         </div>
       )}
     </>
@@ -121,7 +121,7 @@ export function MenuSheet({ shop, open, onClose }: { shop: string; open: (p: Pan
         {data && item('Data', 'Download spreadsheets, upload stock', () => open('data'))}
         {can('team') && item('Team', 'Staff, roles and PINs', () => open('team'))}
         {can('settings') && item('Shop settings', 'Name and owner’s number', () => open('settings'))}
-        {me.role === 'owner' && item('Subscription', subText(shopState), () => window.open(PAY_URL, '_blank', 'noopener'))}
+        {me.role === 'owner' && item('Subscription', subText(shopState), () => open('pay'))}
         {item('Change my PIN', 'Choose a new PIN', () => open('pin'))}
         {shops.length > 1 && shops.filter((s) => s.id !== shopId).map((s) => item('Switch to ' + s.name, ROLE_LABEL[s.role], () => switchShop(s.id)))}
         {can('settings') && item('Notifications', 'Sales by your team, support replies', () => open('notify'))}

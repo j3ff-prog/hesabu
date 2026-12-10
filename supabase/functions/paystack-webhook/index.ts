@@ -33,6 +33,14 @@ function phoneFrom(data: any): string {
   return toWa(String(data?.customer?.phone ?? ''))
 }
 
+/** Every answer the customer typed on the payment page. The shop's code is one of them, whatever the field is called. */
+// deno-lint-ignore no-explicit-any
+function answersFrom(data: any): string[] {
+  const fields = [...(data?.metadata?.custom_fields ?? []), ...(data?.custom_fields ?? [])]
+  // deno-lint-ignore no-explicit-any
+  return (fields as any[]).map((f) => String(f?.value ?? '')).filter((v) => v.trim() !== '')
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('POST only', { status: 405 })
   const secret = Deno.env.get('PAYSTACK_SECRET_KEY')
@@ -56,7 +64,8 @@ Deno.serve(async (req) => {
     p_ref: String(ev.data.reference ?? ev.data.id ?? ''),
     p_phone: phoneFrom(ev.data),
     p_amount: Number(ev.data.amount ?? 0) / 100, // Paystack sends the smallest unit (cents)
-    p_raw: ev.data
+    p_raw: ev.data,
+    p_codes: answersFrom(ev.data)
   })
   // A real failure returns 500 so Paystack tries again later.
   if (error) return new Response('Could not record', { status: 500 })

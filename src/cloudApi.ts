@@ -21,6 +21,7 @@ export interface ShopInfo {
   perms?: Perm[] | null // the owner's own list of rights for this person, if they set one
   memberName: string
   ownerPhone: string
+  payCode?: string
 }
 
 export interface ShopState {
