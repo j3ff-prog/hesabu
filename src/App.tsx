@@ -13,6 +13,7 @@ import { HelpSheet, NotifyAsk, NotifySheet } from './Support'
 import { InstallAsk } from './Install'
 import { TextSizeSheet } from './TextSize'
 import { PaySheet } from './Pay'
+import { playChing, playDing } from './sound'
 import './textsize'
 import { TeamSheet } from './Team'
 import { DataSheet } from './DataSheet'
@@ -72,6 +73,18 @@ function Shell() {
     }),
     []
   )
+
+  // A notification arrived while the app is open on screen: play its sound (sales get the cash register).
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    const on = (e: MessageEvent) => {
+      if (e.data?.type !== 'tallyfy-push') return
+      if (e.data.kind === 'sale') playChing()
+      else playDing()
+    }
+    navigator.serviceWorker.addEventListener('message', on)
+    return () => navigator.serviceWorker.removeEventListener('message', on)
+  }, [])
 
   useEffect(() => {
     if (!toast) return

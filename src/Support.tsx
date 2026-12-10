@@ -1,3 +1,4 @@
+import { playChing, setSoundOn, soundOn } from './sound'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from './Auth'
 import { api } from './api'
@@ -156,6 +157,26 @@ export function NotifyBlock({ shopId, label, onChanged }: { shopId: string | nul
   )
 }
 
+function SoundToggle() {
+  const [on, setOn] = useState(soundOn)
+  return (
+    <div className="gap-top">
+      <p className="hint">Sounds: a cash-register “cha-ching” when a sale is recorded, and a soft chime for reminders while the app is open. When the app is closed, the phone plays its own notification sound.</p>
+      <button
+        className={'btn block ' + (on ? 'outline' : 'primary')}
+        onClick={() => {
+          const next = !on
+          setSoundOn(next)
+          setOn(next)
+          if (next) playChing()
+        }}
+      >
+        {on ? 'Turn sounds off' : 'Turn sounds on'}
+      </button>
+    </div>
+  )
+}
+
 export function NotifySheet({ onClose }: { onClose: () => void }) {
   const { shopId } = useAuth()
   const toast = useToast()
@@ -167,7 +188,8 @@ export function NotifySheet({ onClose }: { onClose: () => void }) {
           toast.show({ text: now === 'on' ? 'Notifications are on' : 'Notifications are off' })
           onClose()
         }}
-        label="Get a notification on this phone when someone on your team records a sale, and when Tallyfy support replies to you. Your own sales do not notify you." />
+        label="Get a notification on this phone when someone on your team records a sale, when Tallyfy support replies to you, and reminders: to record your sales if none are in by noon on weekdays, and before your subscription ends. Your own sales do not notify you." />
+      <SoundToggle />
     </Sheet>
   )
 }

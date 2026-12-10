@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { playChing } from './sound'
 import { customerKey, db, recordSale, saveProduct, voidSale, type Method, type Product, isService } from './db'
 import { money, methodLabel, isoDate, addDays, startOfDay, timeOf } from './format'
 import { payLabel } from './pay'
@@ -80,6 +81,7 @@ export function Sell() {
           onClose={() => setOpen(false)}
           onDone={(id, t, who, credit) => {
             setOpen(false)
+            playChing()
             toast.show({
               text: 'Sale recorded',
               sub: !who ? `KES ${money(t)}` : credit ? `KES ${money(t)} · added to ${who}’s credit` : `KES ${money(t)} · ${who}`,

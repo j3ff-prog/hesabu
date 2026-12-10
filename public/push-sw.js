@@ -3,12 +3,19 @@ self.addEventListener('push', (event) => {
   let d = {}
   try { d = event.data ? event.data.json() : {} } catch { d = { title: 'Tallyfy', body: event.data ? event.data.text() : '' } }
   event.waitUntil(
-    self.registration.showNotification(d.title || 'Tallyfy', {
-      body: d.body || '',
-      icon: 'pwa-192.png',
-      badge: 'pwa-192.png',
-      data: { url: d.url || './' }
-    })
+    (async () => {
+      // If the app is open on screen, let it play the sound itself.
+      const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      for (const c of open) c.postMessage({ type: 'tallyfy-push', kind: d.kind || '' })
+      await self.registration.showNotification(d.title || 'Tallyfy', {
+        body: d.body || '',
+        icon: 'pwa-192.png',
+        badge: 'pwa-192.png',
+        vibrate: [200, 100, 200],
+        tag: d.kind === 'reminder' ? 'tallyfy-reminder' : undefined,
+        data: { url: d.url || './' }
+      })
+    })()
   )
 })
 
